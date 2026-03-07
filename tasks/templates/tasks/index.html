@@ -1,0 +1,160 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gestion des tâches</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="{% static 'tasks/style.css' %}" />
+  </head>
+  <body>
+    <div class="page" data-csrf-token="{{ csrf_token }}">
+      <header class="page-header">
+        <div class="page-header__titles">
+          <h1>Gestion des tâches</h1>
+          <p class="page-header__subtitle">
+            Exemple de CRUD : créer, lister, modifier et supprimer des tâches.
+          </p>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <section class="card card--form">
+          <h2>Ajouter une tâche</h2>
+          <form method="post" class="task-form" id="taskCreateForm">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create" />
+
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="title">Titre</label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  required
+                  placeholder="Ex : Faire les courses"
+                />
+              </div>
+
+              <div class="form-field form-field--full">
+                <label for="description">Description</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="2"
+                  placeholder="Détails de la tâche"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary">
+                Créer la tâche
+              </button>
+              <button type="reset" class="btn btn--ghost">Réinitialiser</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card card--list">
+          <div class="card__header">
+            <h2>Liste des tâches</h2>
+            <p class="card__description">
+              Créez, modifiez, terminez ou supprimez vos tâches.
+            </p>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="table" aria-describedby="tasksHelp">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Titre</th>
+                  <th>Description</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="taskTableBody">
+                {% for task in tasks %}
+                <tr
+                  class="task-row {% if task.completed %}task-row--completed{% endif %}"
+                  data-task-id="{{ task.id }}"
+                >
+                  <td>{{ forloop.counter }}</td>
+                  <td class="task-title">{{ task.title }}</td>
+                  <td class="task-description">
+                    {{ task.description|default:"—" }}
+                  </td>
+                  <td>
+                    <span
+                      class="status-pill {% if task.completed %}status-pill--success{% else %}status-pill--warning{% endif %}"
+                    >
+                      {% if task.completed %}Terminée{% else %}En cours{% endif %}
+                    </span>
+                  </td>
+                  <td class="table-actions">
+                    <button
+                      type="button"
+                      class="btn btn--small btn--ghost js-edit-task"
+                    >
+                      Modifier
+                    </button>
+
+                    <form method="post" class="inline-form js-complete-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="toggle" />
+                      <input
+                        type="hidden"
+                        name="task_id"
+                        value="{{ task.id }}"
+                      />
+                      <button
+                        type="submit"
+                        class="btn btn--small btn--secondary"
+                      >
+                        {% if task.completed %}Marquer à faire{% else %}Terminer{% endif %}
+                      </button>
+                    </form>
+
+                    <form method="post" class="inline-form js-delete-form">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete" />
+                      <input
+                        type="hidden"
+                        name="task_id"
+                        value="{{ task.id }}"
+                      />
+                      <button type="submit" class="btn btn--small btn--danger">
+                        Supprimer
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="table-empty">
+                    Aucune tâche pour le moment. Ajoutez-en une avec le
+                    formulaire ci-dessus.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            <p id="tasksHelp" class="table-helper">
+              Utilisez « Modifier » pour éditer une tâche, « Terminer » pour la marquer
+              comme faite, « Supprimer » pour la retirer (avec confirmation).
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="page-footer">
+        <small>Exemple de CRUD Django &mdash; page index.html</small>
+      </footer>
+    </div>
+
+    <script src="{% static 'tasks/script.js' %}"></script>
+  </body>
+</html>
